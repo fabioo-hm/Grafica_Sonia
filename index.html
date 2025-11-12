@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eficacia de Bioplaguicidas Naturales</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+            color: #2e7d32;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            animation: fadeIn 1s ease-out;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #1b5e20;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #388e3c;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            animation: slideUp 1s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .chart-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(to right, #4caf50, #8bc34a, #cddc39);
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 500px;
+            width: 100%;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .control-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(76, 175, 80, 0.3);
+        }
+        
+        .control-btn:hover {
+            background: #388e3c;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(76, 175, 80, 0.4);
+        }
+        
+        .control-btn:active {
+            transform: translateY(0);
+        }
+        
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.7);
+        }
+        
+        .legend-item:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: scale(1.05);
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 40px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            animation: slideUp 1.2s ease-out;
+        }
+        
+        .data-table th {
+            background: linear-gradient(to right, #4caf50, #8bc34a);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .data-table td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .data-table tr:hover {
+            background-color: #f1f8e9;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #388e3c;
+            font-size: 0.9rem;
+        }
+        
+        .leaf-decoration {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            opacity: 0.1;
+            z-index: -1;
+        }
+        
+        .leaf-1 {
+            top: 10%;
+            left: 5%;
+            transform: rotate(45deg);
+        }
+        
+        .leaf-2 {
+            bottom: 10%;
+            right: 5%;
+            transform: rotate(-20deg);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .chart-wrapper {
+                height: 400px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .control-btn {
+                width: 80%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h2>Sonia Gómez - Nicol Pinzon - Jazmin Vargas</h2>
+            <h1>Eficacia de Bioplaguicidas Naturales</h1>
+            <p class="subtitle">Análisis comparativo de la mortalidad de insectos utilizando diferentes preparaciones naturales a lo largo de 5 días</p>
+        </header>
+        
+        <div class="chart-container">
+            <div class="chart-wrapper">
+                <canvas id="bioPesticideChart"></canvas>
+            </div>
+            
+            <div class="controls">
+                <button class="control-btn" id="playAnimation">Reproducir Animación</button>
+                <button class="control-btn" id="toggleLines">Alternar Líneas/Puntos</button>
+            </div>
+            
+            <div class="legend" id="chartLegend"></div>
+        </div>
+        
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tipo Bioplaguicida</th>
+                    <th>Día 1</th>
+                    <th>Día 2</th>
+                    <th>Día 3</th>
+                    <th>Día 4</th>
+                    <th>Día 5</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Ajo-Cebolla</td>
+                    <td>40%</td>
+                    <td>80%</td>
+                    <td>100%</td>
+                    <td>100%</td>
+                    <td>100%</td>
+                </tr>
+                <tr>
+                    <td>Altamisa-Ruda</td>
+                    <td>20%</td>
+                    <td>40%</td>
+                    <td>60%</td>
+                    <td>80%</td>
+                    <td>100%</td>
+                </tr>
+                <tr>
+                    <td>Café</td>
+                    <td>0%</td>
+                    <td>0%</td>
+                    <td>40%</td>
+                    <td>60%</td>
+                    <td>80%</td>
+                </tr>
+                <tr>
+                    <td>Jabón-Ají-Sal</td>
+                    <td>20%</td>
+                    <td>60%</td>
+                    <td>80%</td>
+                    <td>100%</td>
+                    <td>100%</td>
+                </tr>
+                <tr>
+                    <td>Control agua destilada</td>
+                    <td>0%</td>
+                    <td>0%</td>
+                    <td>0%</td>
+                    <td>0%</td>
+                    <td>0%</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <footer>
+            <p>Datos de eficacia de bioplaguicidas naturales - Análisis de mortalidad de insectos</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Datos del gráfico
+            const data = {
+                labels: ['Día 1', 'Día 2', 'Día 3', 'Día 4', 'Día 5'],
+                datasets: [
+                    {
+                        label: 'Ajo-Cebolla',
+                        data: [40, 80, 100, 100, 100],
+                        borderColor: '#4caf50',
+                        backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                        borderWidth: 3,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#4caf50',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Altamisa-Ruda',
+                        data: [20, 40, 60, 80, 100],
+                        borderColor: '#8bc34a',
+                        backgroundColor: 'rgba(139, 195, 74, 0.1)',
+                        borderWidth: 3,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#8bc34a',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Café',
+                        data: [0, 0, 40, 60, 80],
+                        borderColor: '#795548',
+                        backgroundColor: 'rgba(121, 85, 72, 0.1)',
+                        borderWidth: 3,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#795548',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Jabón-Ají-Sal',
+                        data: [20, 60, 80, 100, 100],
+                        borderColor: '#ff9800',
+                        backgroundColor: 'rgba(255, 152, 0, 0.1)',
+                        borderWidth: 3,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#ff9800',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    },
+                    {
+                        label: 'Control agua destilada',
+                        data: [0, 0, 0, 0, 0],
+                        borderColor: '#9e9e9e',
+                        backgroundColor: 'rgba(158, 158, 158, 0.1)',
+                        borderWidth: 3,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#9e9e9e',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        tension: 0.3,
+                        fill: true
+                    }
+                ]
+            };
+
+            // Configuración del gráfico
+            const config = {
+                type: 'line',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                            titleColor: '#2e7d32',
+                            bodyColor: '#388e3c',
+                            borderColor: '#4caf50',
+                            borderWidth: 1,
+                            cornerRadius: 10,
+                            displayColors: true,
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.parsed.y}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                },
+                                color: '#388e3c',
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(76, 175, 80, 0.1)'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Porcentaje de Mortalidad',
+                                color: '#2e7d32',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#388e3c',
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(76, 175, 80, 0.1)'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Días de Aplicación',
+                                color: '#2e7d32',
+                                font: {
+                                    size: 14,
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    elements: {
+                        point: {
+                            hoverRadius: 8
+                        }
+                    }
+                }
+            };
+
+            // Crear el gráfico
+            const ctx = document.getElementById('bioPesticideChart').getContext('2d');
+            const bioPesticideChart = new Chart(ctx, config);
+
+            // Crear leyenda personalizada
+            const legendContainer = document.getElementById('chartLegend');
+            data.datasets.forEach((dataset, index) => {
+                const legendItem = document.createElement('div');
+                legendItem.className = 'legend-item';
+                legendItem.innerHTML = `
+                    <div class="legend-color" style="background-color: ${dataset.borderColor};"></div>
+                    <span>${dataset.label}</span>
+                `;
+                
+                legendItem.addEventListener('click', function() {
+                    const meta = bioPesticideChart.getDatasetMeta(index);
+                    meta.hidden = meta.hidden === null ? !bioPesticideChart.data.datasets[index].hidden : null;
+                    bioPesticideChart.update();
+                });
+                
+                legendContainer.appendChild(legendItem);
+            });
+
+            // Controles interactivos
+            document.getElementById('playAnimation').addEventListener('click', function() {
+                bioPesticideChart.reset();
+                bioPesticideChart.update();
+            });
+
+            document.getElementById('toggleLines').addEventListener('click', function() {
+                const currentTension = bioPesticideChart.data.datasets[0].tension;
+                const newTension = currentTension === 0 ? 0.3 : 0;
+                
+                bioPesticideChart.data.datasets.forEach(dataset => {
+                    dataset.tension = newTension;
+                });
+                
+                bioPesticideChart.update();
+            });
+
+            // Añadir decoraciones de hojas
+            const container = document.querySelector('.container');
+            const leaf1 = document.createElement('div');
+            leaf1.className = 'leaf-decoration leaf-1';
+            leaf1.innerHTML = `
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50,10 C70,10 90,30 90,50 C90,70 70,90 50,90 C30,90 10,70 10,50 C10,30 30,10 50,10 Z" fill="#4caf50"/>
+                </svg>
+            `;
+            
+            const leaf2 = document.createElement('div');
+            leaf2.className = 'leaf-decoration leaf-2';
+            leaf2.innerHTML = `
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M50,10 C30,10 10,30 10,50 C10,70 30,90 50,90 C70,90 90,70 90,50 C90,30 70,10 50,10 Z" fill="#8bc34a"/>
+                </svg>
+            `;
+            
+            container.appendChild(leaf1);
+            container.appendChild(leaf2);
+        });
+    </script>
+</body>
+</html>
